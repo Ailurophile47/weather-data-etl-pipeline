@@ -1,45 +1,101 @@
-Overview
-========
+# Weather Data ETL Pipeline 🌦️
 
-Welcome to Astronomer! This project was generated after you ran 'astro dev init' using the Astronomer CLI. This readme describes the contents of the project, as well as how to run Apache Airflow on your local machine.
+## Overview
+This project is an **ETL (Extract, Transform, Load) pipeline** built with **Apache Airflow**. It automates the process of fetching real-time weather data from an external API, cleaning and transforming it into a structured format, and then loading it into a **PostgreSQL database** for further analysis and visualization.  
 
-Project Contents
-================
+The project was initialized using the Astronomer CLI (`astro dev init`) and extended to include custom weather data pipelines.
 
-Your Astro project contains the following files and folders:
+---
 
-- dags: This folder contains the Python files for your Airflow DAGs. By default, this directory includes one example DAG:
-    - `example_astronauts`: This DAG shows a simple ETL pipeline example that queries the list of astronauts currently in space from the Open Notify API and prints a statement for each astronaut. The DAG uses the TaskFlow API to define tasks in Python, and dynamic task mapping to dynamically print a statement for each astronaut. For more on how this DAG works, see our [Getting started tutorial](https://www.astronomer.io/docs/learn/get-started-with-airflow).
-- Dockerfile: This file contains a versioned Astro Runtime Docker image that provides a differentiated Airflow experience. If you want to execute other commands or overrides at runtime, specify them here.
-- include: This folder contains any additional files that you want to include as part of your project. It is empty by default.
-- packages.txt: Install OS-level packages needed for your project by adding them to this file. It is empty by default.
-- requirements.txt: Install Python packages needed for your project by adding them to this file. It is empty by default.
-- plugins: Add custom or community plugins for your project to this file. It is empty by default.
-- airflow_settings.yaml: Use this local-only file to specify Airflow Connections, Variables, and Pools instead of entering them in the Airflow UI as you develop DAGs in this project.
+## How It Works (ETL Flow)
 
-Deploy Your Project Locally
-===========================
+1. **Extract**  
+   - Connects to a weather API (e.g., OpenWeatherMap).  
+   - Retrieves **current weather conditions** and **24-hour forecast data**.  
 
-Start Airflow on your local machine by running 'astro dev start'.
+2. **Transform**  
+   - Cleans raw JSON response.  
+   - Selects relevant fields (temperature, humidity, wind speed, weather condition, timestamp).  
+   - Converts units/formats (e.g., Kelvin → Celsius, UNIX timestamps → readable datetime).  
 
-This command will spin up five Docker containers on your machine, each for a different Airflow component:
+3. **Load**  
+   - Loads processed data into a **PostgreSQL database**.  
+   - Supports incremental updates so the database always has the latest weather info.  
 
-- Postgres: Airflow's Metadata Database
-- Scheduler: The Airflow component responsible for monitoring and triggering tasks
-- DAG Processor: The Airflow component responsible for parsing DAGs
-- API Server: The Airflow component responsible for serving the Airflow UI and API
-- Triggerer: The Airflow component responsible for triggering deferred tasks
+4. **Automation**  
+   - The pipeline runs on a **daily schedule** (configurable in the DAG).  
+   - Ensures up-to-date weather records for analytics and reporting.  
 
-When all five containers are ready the command will open the browser to the Airflow UI at http://localhost:8080/. You should also be able to access your Postgres Database at 'localhost:5432/postgres' with username 'postgres' and password 'postgres'.
+---
 
-Note: If you already have either of the above ports allocated, you can either [stop your existing Docker containers or change the port](https://www.astronomer.io/docs/astro/cli/troubleshoot-locally#ports-are-not-available-for-my-local-airflow-webserver).
+## Project Structure
 
-Deploy Your Project to Astronomer
-=================================
+- **dags/** → Contains Airflow DAGs.  
+  - `weather_forecast_dag.py`: Main DAG for the ETL pipeline.  
 
-If you have an Astronomer account, pushing code to a Deployment on Astronomer is simple. For deploying instructions, refer to Astronomer documentation: https://www.astronomer.io/docs/astro/deploy-code/
+- **include/** → Placeholder for supporting files (SQL scripts, configs).  
 
-Contact
-=======
+- **plugins/** → Custom or community plugins for Airflow (currently empty).  
 
-The Astronomer CLI is maintained with love by the Astronomer team. To report a bug or suggest a change, reach out to our support.
+- **requirements.txt** → Python dependencies (`requests`, `pandas`, `apache-airflow-providers-postgres`).  
+
+- **tests/** → Unit tests for DAG validation and data integrity.  
+
+- **Dockerfile** → Defines the containerized environment with Airflow runtime.  
+
+- **airflow_settings.yaml** → Local configuration for Airflow Connections, Variables, and Pools.  
+
+---
+
+## Running the Project Locally
+
+Start Airflow locally using:
+```bash
+astro dev start
+````
+
+This spins up the following Docker containers:
+
+* **Postgres** → Airflow’s metadata database
+* **Scheduler** → Triggers tasks based on DAG schedule
+* **DAG Processor** → Parses and validates DAGs
+* **API Server** → Hosts Airflow UI + REST API
+* **Triggerer** → Handles deferred tasks
+
+Access the Airflow UI at: [http://localhost:8080](http://localhost:8080)
+Postgres DB: `localhost:5432/postgres` (user: `postgres`, password: `postgres`)
+
+---
+
+## Deployment
+
+You can deploy this project to:
+
+* **Astronomer Cloud**
+* **Any Airflow-compatible environment (local server, Docker, Kubernetes)**
+
+Deployment to Astronomer is straightforward. See official docs:
+👉 [Astronomer Deploy Code Guide](https://www.astronomer.io/docs/astro/deploy-code/)
+
+---
+
+## Example Use Cases
+
+* Track local weather conditions and forecasts.
+* Automate reporting for agriculture, logistics, or travel planning.
+* Build dashboards (with **Power BI**, **Tableau**, or **Grafana**) using PostgreSQL as the data source.
+
+---
+
+## Contact
+
+Maintained by **Harsh (Ailurophile47)**.
+
+* 💻 GitHub: [Ailurophile47](https://github.com/Ailurophile47)
+* 🌐 Open to suggestions, issues, and contributions!
+
+```
+
+---
+
+
